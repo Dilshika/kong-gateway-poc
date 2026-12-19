@@ -1,0 +1,11 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: inventory-service
+    url: http://inventory-service:8000
+    routes:
+      - name: products
+        paths:
+          - /products/:id
+          
