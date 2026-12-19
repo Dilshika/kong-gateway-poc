@@ -185,7 +185,7 @@ curl -i http://localhost:8000/warehouse/wh-01 \
   -H "Authorization: Bearer $PAYMENT_TOKEN"
 
 # User token on inventory route (expects inventory-domain)
-curl -i http://localhost:8000/product/prod-101 \
+curl -i http://localhost:8000/product/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $USER_TOKEN"
 ```
 

@@ -1,6 +1,8 @@
 services:
   kong:
     image: kong/kong-gateway:3.8
+    env_file:
+      - .env
     environment:
       KONG_DATABASE: "off"
       KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
@@ -12,6 +14,6 @@ services:
     volumes:
       - ./kong.yml:/etc/kong/kong.yml:ro
     ports:
-      - "8000:8000"   # Proxy HTTP
-      - "8443:8443"   # Proxy HTTPS
-      - "8001:8001"   # Admin API (Restrict in production)
+      - "8000:8000"
+      - "8443:8443"
+      - "8001:8001"
