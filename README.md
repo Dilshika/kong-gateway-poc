@@ -138,24 +138,24 @@ curl -X POST http://localhost:8000/transaction/proceed \
   -d '{"transactionId": "txn-123", "confirmed": true}'
 
 # Get transactions by userId
-curl http://localhost:8000/transaction/user-123 \
+curl http://localhost:8000/transaction/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $PAYMENT_TOKEN"
 ```
 
 ### Inventory Service (`inventory-domain`)
 ```bash
 # Get product
-curl http://localhost:8000/product/prod-101 \
+curl http://localhost:8000/product/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $INVENTORY_TOKEN"
 
 # Update product
-curl -X PUT http://localhost:8000/product/prod-101 \
+curl -X PUT http://localhost:8000/product/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $INVENTORY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"price": 49.99, "quantity": 10, "serial_no": "550e8400-e29b-41d4-a716-446655440000"}'
 
 # Create/post product
-curl -X POST http://localhost:8000/product/prod-101 \
+curl -X POST http://localhost:8000/product/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $INVENTORY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"product": {"name": "Sample Item", "price": 49.99}}'
@@ -164,15 +164,15 @@ curl -X POST http://localhost:8000/product/prod-101 \
 ### Master Data Service (Mixed Auth Domains)
 ```bash
 # Get warehouse (uses INVENTORY_TOKEN)
-curl http://localhost:8000/warehouse/wh-01 \
+curl http://localhost:8000/warehouse/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $INVENTORY_TOKEN"
 
 # Get user (uses USER_TOKEN)
-curl http://localhost:8000/user/user-123 \
+curl http://localhost:8000/user/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $USER_TOKEN"
 
 # Update user (uses USER_TOKEN)
-curl -X PUT http://localhost:8000/user/user-123 \
+curl -X PUT http://localhost:8000/user/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $USER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"username": "dilshika", "email": "dilshika@example.com", "address": {"city": "Colombo"}}'
@@ -181,7 +181,7 @@ curl -X PUT http://localhost:8000/user/user-123 \
 ### Verify Cross-Domain Rejection (`403 Forbidden`)
 ```bash
 # Payment token on warehouse route (expects inventory-domain)
-curl -i http://localhost:8000/warehouse/wh-01 \
+curl -i http://localhost:8000/warehouse/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $PAYMENT_TOKEN"
 
 # User token on inventory route (expects inventory-domain)
