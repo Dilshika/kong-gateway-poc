@@ -189,3 +189,30 @@ curl -i http://localhost:8000/product/550e8400-e29b-41d4-a716-446655440000 \
   -H "Authorization: Bearer $USER_TOKEN"
 ```
 
+The below is an additional part I have tried out apart from the POC - In future, planning to do a POC with Kubernetes and this part POC will be inside the folder kong. Both have separate dockerfiles you can try out
+
+## Official Documentation
+
+Kong Gateway includes a **native Vault / Secrets Management** feature that lets you store and reference secrets (via environment variables, Konnect Config Store, HashiCorp Vault, AWS Secrets Manager, GCP Secret Manager, etc.) without exposing them in plaintext.
+
+> **Important:** Prefer Kong's native Vault whenever possible. **Only use the startup substitution (`envsubst`) approach below if Kong's native Vault does not support runtime secret replacement for your specific field or Kong version** (for example, `jwt_secrets`).
+
+* [Secrets management with Kong Gateway](https://developer.konghq.com/gateway/secrets-management/)
+* [Vaults entity & referenceable fields](https://developer.konghq.com/gateway/entities/vault/)
+
+---
+
+## Generate Kong YAML at Container Startup
+
+This is the recommended fallback approach if your Kong version doesn't support Vault references in `jwt_secrets`. Instead of committing plaintext secrets or relying on runtime Vault lookups for JWT signing keys, a custom entrypoint generates `/tmp/kong.yaml` at startup using `envsubst`.
+
+### Project Structure
+
+```text
+kong/
+├── .env
+├── .gitignore
+├── Dockerfile
+├── docker-compose.yaml
+├── kong.template.yaml
+└── entrypoint.sh

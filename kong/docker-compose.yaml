@@ -1,0 +1,21 @@
+services:
+  kong:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: kong
+
+    env_file:
+      - .env
+
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /tmp/kong.yaml
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+
+    ports:
+      - "8000:8000"
+
+    restart: unless-stopped
