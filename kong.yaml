@@ -1,0 +1,130 @@
+_format_version: "3.0"
+_transform: true
+
+# The consumers representing the external Auth Domains
+consumers:
+  - username: payment-auth
+    acls:
+      - group: payment-auth-group
+    jwt_secrets:
+      - key: https://auth.payment.local
+        algorithm: HS256
+        secret: "replace-your-secret-here"
+
+  - username: inventory-auth
+    acls:
+      - group: inventory-auth-group
+    jwt_secrets:
+      - key: https://auth.inventory.local
+        algorithm: HS256
+        secret: "replace-your-secret-here"
+
+  - username: user-auth
+    acls:
+      - group: user-auth-group
+    jwt_secrets:
+      - key: https://auth.user.local
+        algorithm: HS256
+        secret: "replace-your-secret-here"
+
+services:
+  # 1. Payment Service
+  - name: payment-service
+    url: http://payment-service:3001
+    plugins:
+      - name: jwt
+        config:
+          claims_to_verify:
+            - exp
+          key_claim_name: iss
+      - name: acl
+        config:
+          allow:
+            - payment-auth-group
+          hide_groups_header: true
+    routes:
+      - name: payment-initiate
+        paths:
+          - /transaction/initiate
+        methods:
+          - POST
+        strip_path: false
+
+      - name: payment-proceed
+        paths:
+          - /transaction/proceed
+        methods:
+          - POST
+        strip_path: false
+
+      - name: payment-get-by-user
+        paths:
+          - ~/transaction/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+        methods:
+          - GET
+        strip_path: false
+
+  # 2. Inventory Service
+  - name: inventory-service
+    url: http://inventory-service:3002
+    plugins:
+      - name: jwt
+        config:
+          claims_to_verify:
+            - exp
+          key_claim_name: iss
+      - name: acl
+        config:
+          allow:
+            - inventory-auth-group
+          hide_groups_header: true
+    routes:
+      - name: inventory-product-get
+        paths:
+          - ~/product/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+        methods:
+          - GET
+          - POST
+          - PUT
+        strip_path: false
+
+  # 3. Master Data Service
+  - name: master-data-service
+    url: http://master-data-service:3003
+    routes:
+      - name: master-data-warehouse-get
+        paths:
+          - ~/warehouse/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+        methods:
+          - GET
+        strip_path: false
+        plugins:
+          - name: jwt
+            config:
+              claims_to_verify:
+                - exp
+              key_claim_name: iss
+          - name: acl
+            config:
+              allow:
+                - inventory-auth-group
+              hide_groups_header: true
+
+      - name: master-data-user-get
+        paths:
+          - ~/user/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+        methods:
+          - GET
+          - PUT
+        strip_path: false
+        plugins:
+          - name: jwt
+            config:
+              claims_to_verify:
+                - exp
+              key_claim_name: iss
+          - name: acl
+            config:
+              allow:
+                - user-auth-group
+              hide_groups_header: true
