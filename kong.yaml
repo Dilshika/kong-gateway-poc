@@ -9,7 +9,7 @@ consumers:
     jwt_secrets:
       - key: https://auth.payment.local
         algorithm: HS256
-        secret: "{vault://env/KONG_PAYMENT_JWT_SECRET}"
+        secret: "replace-your-secret-here"
 
   - username: inventory-auth
     acls:
@@ -17,7 +17,7 @@ consumers:
     jwt_secrets:
       - key: https://auth.inventory.local
         algorithm: HS256
-        secret: "{vault://env/KONG_INVENTORY_JWT_SECRET}"
+        secret: "replace-your-secret-here"
 
   - username: user-auth
     acls:
@@ -25,7 +25,7 @@ consumers:
     jwt_secrets:
       - key: https://auth.user.local
         algorithm: HS256
-        secret: "{vault://env/KONG_USER_JWT_SECRET}"
+        secret: "replace-your-secret-here"
 
 services:
   # 1. Payment Service
